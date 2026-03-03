@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReVanced YouTube Downloader</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #ff4444;
+    --accent2: #ff8800;
+    --green: #00cc88;
+    --blue: #4488ff;
+    --purple: #9966ff;
+    --text: #e8e8f0;
+    --muted: #555570;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255,68,68,0.08) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px);
+  }
+
+  .container { width: 100%; max-width: 700px; }
+  .header { text-align: center; margin-bottom: 40px; }
+
+  h1 {
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+  h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    margin-top: 8px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--accent), #cc2222);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .section-card.youtube::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .section-card.microg::before  { background: linear-gradient(90deg, var(--blue), var(--green)); }
+  .section-card.morphe::before  { background: linear-gradient(90deg, var(--purple), var(--blue)); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .section-icon {
+    font-size: 20px;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .youtube .section-icon { background: rgba(255,68,68,0.15); }
+  .microg  .section-icon { background: rgba(68,136,255,0.15); }
+  .morphe  .section-icon { background: rgba(153,102,255,0.15); }
+
+  .section-title { font-size: 16px; font-weight: 700; }
+  .section-repo {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .status {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    display: none;
+  }
+  .status.loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,136,0,0.08);
+    border: 1px solid rgba(255,136,0,0.2);
+    color: var(--accent2);
+  }
+  .status.error {
+    display: block;
+    background: rgba(255,68,68,0.08);
+    border: 1px solid rgba(255,68,68,0.2);
+    color: #ff8888;
+  }
+
+  .release-info {
+    padding: 8px 12px;
+    background: rgba(0,204,136,0.06);
+    border: 1px solid rgba(0,204,136,0.15);
+    border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    line-height: 1.7;
+    margin-bottom: 10px;
+    display: none;
+  }
+
+  .apk-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .apk-card {
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: slideIn 0.25s ease forwards;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .youtube .apk-card {
+    background: rgba(255,68,68,0.05);
+    border: 1px solid rgba(255,68,68,0.25);
+  }
+  .microg .apk-card {
+    background: rgba(68,136,255,0.05);
+    border: 1px solid rgba(68,136,255,0.25);
+  }
+  .morphe .apk-card {
+    background: rgba(153,102,255,0.05);
+    border: 1px solid rgba(153,102,255,0.25);
+  }
+  @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
+
+  .apk-card-top { display: flex; align-items: flex-start; gap: 10px; }
+  .apk-icon { font-size: 16px; flex-shrink: 0; padding-top: 2px; }
+  .apk-info { flex: 1; min-width: 0; }
+  .apk-name {
+    font-size: 13px;
+    font-weight: 600;
+    word-break: break-all;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .apk-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .apk-card-bottom { display: flex; justify-content: flex-end; }
+
+  .dl-btn {
+    padding: 7px 16px;
+    background: transparent;
+    border-radius: 7px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .youtube .dl-btn { border: 1px solid var(--accent); color: var(--accent); }
+  .youtube .dl-btn:hover { background: var(--accent); color: white; }
+  .microg  .dl-btn { border: 1px solid var(--blue); color: var(--blue); }
+  .microg  .dl-btn:hover { background: var(--blue); color: white; }
+  .morphe  .dl-btn { border: 1px solid var(--purple); color: var(--purple); }
+  .morphe  .dl-btn:hover { background: var(--purple); color: white; }
+
+  .spinner {
+    width: 12px; height: 12px;
+    border: 2px solid rgba(255,136,0,0.3);
+    border-top-color: var(--accent2);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .footer {
+    text-align: center;
+    margin-top: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 2;
+  }
+  .footer a { color: var(--muted); text-decoration: none; }
+  .footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>ReVanced <span>YouTube</span><br>Downloader</h1>
+    <p class="subtitle">auto download link generator</p>
+  </div>
+
+  <button class="btn" id="fetchBtn" onclick="fetchAll()">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    최신 다운로드 링크 가져오기
+  </button>
+
+  <!-- YouTube ReVanced 섹션 -->
+  <div class="section-card youtube">
+    <div class="section-header">
+      <div class="section-icon">▶</div>
+      <div>
+        <div class="section-title">YouTube ReVanced</div>
+        <div class="section-repo">j-hc/revanced-magisk-module</div>
+      </div>
+    </div>
+    <div class="status" id="yt-status"></div>
+    <div class="release-info" id="yt-release"></div>
+    <div class="apk-list" id="yt-list"></div>
+  </div>
+
+  <!-- MicroG 섹션 -->
+  <div class="section-card microg">
+    <div class="section-header">
+      <div class="section-icon">🔧</div>
+      <div>
+        <div class="section-title">MicroG (GmsCore)</div>
+        <div class="section-repo">ReVanced/GmsCore</div>
+      </div>
+    </div>
+    <div class="status" id="mg-status"></div>
+    <div class="release-info" id="mg-release"></div>
+    <div class="apk-list" id="mg-list"></div>
+  </div>
+
+
+  <!-- YouTube Morphe 섹션 -->
+  <div class="section-card morphe">
+    <div class="section-header">
+      <div class="section-icon">🎭</div>
+      <div>
+        <div class="section-title">YouTube Morphe</div>
+        <div class="section-repo">j-hc/revanced-magisk-module</div>
+      </div>
+    </div>
+    <div class="status" id="mo-status"></div>
+    <div class="release-info" id="mo-release"></div>
+    <div class="apk-list" id="mo-list"></div>
+  </div>
+
+  <div class="footer">
+    <a href="https://github.com/j-hc/revanced-magisk-module/releases" target="_blank">j-hc/revanced-magisk-module</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/ReVanced/GmsCore/releases" target="_blank">ReVanced/GmsCore</a>
+  </div>
+</div>
+
+<script>
+// YouTube ReVanced 필터 (3단계)
+function filterYoutubeRevanced(assets) {
+  const s1 = assets.filter(a => a.name.toLowerCase().includes('youtube'));
+  const s2 = s1.filter(a => a.name.toLowerCase().includes('revanced'));
+  const s3 = s2.filter(a => a.name.toLowerCase().endsWith('.apk'));
+  return s3;
+}
+
+// YouTube Morphe 필터 (3단계)
+function filterYoutubeMorphe(assets) {
+  const s1 = assets.filter(a => a.name.toLowerCase().includes('youtube'));
+  const s2 = s1.filter(a => a.name.toLowerCase().includes('morphe'));
+  const s3 = s2.filter(a => a.name.toLowerCase().endsWith('.apk'));
+  return s3;
+}
+
+// MicroG 필터: app.revanced.android.gms 포함 + .apk + Huawei 제외
+function filterMicroG(assets) {
+  return assets.filter(a =>
+    a.name.toLowerCase().includes('app.revanced.android.gms') &&
+    a.name.toLowerCase().endsWith('.apk') &&
+    !a.name.toLowerCase().includes('-hw-')
+  );
+}
+
+function setStatus(id, type, html) {
+  const el = document.getElementById(id);
+  el.className = 'status ' + type;
+  el.innerHTML = html;
+}
+
+function addCard(listId, asset, tag, publishedAt, delay) {
+  const sizeMB = (asset.size / 1024 / 1024).toFixed(1);
+  const arch = asset.name.includes('arm64') ? 'arm64-v8a'
+             : asset.name.includes('arm-v7') ? 'arm-v7a'
+             : asset.name.includes('x86_64') ? 'x86_64'
+             : asset.name.includes('-all') ? 'universal' : '';
+  const dateStr = new Date(publishedAt).toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric' });
+
+  const card = document.createElement('div');
+  card.className = 'apk-card';
+  card.style.animationDelay = `${delay * 0.04}s`;
+  card.innerHTML = `
+    <div class="apk-card-top">
+      <div class="apk-icon">📦</div>
+      <div class="apk-info">
+        <div class="apk-name">${asset.name}</div>
+        <div class="apk-meta">${arch ? arch + ' · ' : ''}${sizeMB} MB · ${asset.download_count.toLocaleString()} 다운로드<br>${tag} · ${dateStr}</div>
+      </div>
+    </div>
+    <div class="apk-card-bottom">
+      <a class="dl-btn" href="${asset.browser_download_url}">↓ 다운로드</a>
+    </div>
+  `;
+  document.getElementById(listId).appendChild(card);
+}
+
+async function fetchYoutube() {
+  setStatus('yt-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 20개 릴리즈)');
+  document.getElementById('yt-list').innerHTML = '';
+  document.getElementById('yt-release').style.display = 'none';
+
+  try {
+    const res = await fetch('https://api.github.com/repos/j-hc/revanced-magisk-module/releases?per_page=20', {
+      headers: { 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    const releases = await res.json();
+
+    // 20개 릴리즈 전체 순회 → 조건 맞는 파일 수집 (중복 파일명 제거, 최신 유지)
+    const allApks = [];
+    const seenNames = new Set();
+    for (const r of releases) {
+      const apks = filterYoutubeRevanced(r.assets || []);
+      for (const a of apks) {
+        if (!seenNames.has(a.name)) {
+          seenNames.add(a.name);
+          allApks.push({ asset: a, tag: r.tag_name, date: r.published_at });
+        }
+      }
+    }
+
+    document.getElementById('yt-status').className = 'status';
+
+    if (allApks.length === 0) {
+      setStatus('yt-status', 'error', `⚠️ 최근 ${releases.length}개 릴리즈에서 youtube-revanced .apk를 찾지 못했습니다.`);
+      return;
+    }
+
+    const releaseEl = document.getElementById('yt-release');
+    releaseEl.style.display = 'block';
+    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
+
+    allApks.forEach(({ asset, tag, date }, i) => addCard('yt-list', asset, tag, date, i));
+
+  } catch (e) {
+    setStatus('yt-status', 'error', `⚠️ 오류: ${e.message}`);
+  }
+}
+
+async function fetchMicroG() {
+  setStatus('mg-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 20개 릴리즈)');
+  document.getElementById('mg-list').innerHTML = '';
+  document.getElementById('mg-release').style.display = 'none';
+
+  try {
+    const res = await fetch('https://api.github.com/repos/ReVanced/GmsCore/releases?per_page=20', {
+      headers: { 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    const releases = await res.json();
+
+    // 20개 릴리즈 전체 순회 → 조건 맞는 파일 수집 (중복 파일명 제거, 최신 유지)
+    const allApks = [];
+    const seenNames = new Set();
+    for (const r of releases) {
+      const apks = filterMicroG(r.assets || []);
+      for (const a of apks) {
+        if (!seenNames.has(a.name)) {
+          seenNames.add(a.name);
+          allApks.push({ asset: a, tag: r.tag_name, date: r.published_at });
+        }
+      }
+    }
+
+    document.getElementById('mg-status').className = 'status';
+
+    if (allApks.length === 0) {
+      setStatus('mg-status', 'error', '⚠️ MicroG APK 파일을 찾지 못했습니다.');
+      return;
+    }
+
+    const releaseEl = document.getElementById('mg-release');
+    releaseEl.style.display = 'block';
+    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
+
+    allApks.forEach(({ asset, tag, date }, i) => addCard('mg-list', asset, tag, date, i));
+
+  } catch (e) {
+    setStatus('mg-status', 'error', `⚠️ 오류: ${e.message}`);
+  }
+}
+
+
+async function fetchMorphe() {
+  setStatus('mo-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 20개 릴리즈)');
+  document.getElementById('mo-list').innerHTML = '';
+  document.getElementById('mo-release').style.display = 'none';
+
+  try {
+    const res = await fetch('https://api.github.com/repos/j-hc/revanced-magisk-module/releases?per_page=20', {
+      headers: { 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    const releases = await res.json();
+
+    // 20개 릴리즈 전체 순회 → 조건 맞는 파일 수집 (중복 파일명 제거, 최신 유지)
+    const allApks = [];
+    const seenNames = new Set();
+    for (const r of releases) {
+      const apks = filterYoutubeMorphe(r.assets || []);
+      for (const a of apks) {
+        if (!seenNames.has(a.name)) {
+          seenNames.add(a.name);
+          allApks.push({ asset: a, tag: r.tag_name, date: r.published_at });
+        }
+      }
+    }
+
+    document.getElementById('mo-status').className = 'status';
+
+    if (allApks.length === 0) {
+      setStatus('mo-status', 'error', `⚠️ 최근 ${releases.length}개 릴리즈에서 youtube-morphe .apk를 찾지 못했습니다.`);
+      return;
+    }
+
+    const releaseEl = document.getElementById('mo-release');
+    releaseEl.style.display = 'block';
+    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
+
+    allApks.forEach(({ asset, tag, date }, i) => addCard('mo-list', asset, tag, date, i));
+
+  } catch (e) {
+    setStatus('mo-status', 'error', `⚠️ 오류: ${e.message}`);
+  }
+}
+async function fetchAll() {
+  const btn = document.getElementById('fetchBtn');
+  btn.disabled = true;
+  await Promise.all([fetchYoutube(), fetchMorphe(), fetchMicroG()]);
+  btn.disabled = false;
+}
+
+window.addEventListener('load', fetchAll);
+</script>
+</body>
+</html>
