@@ -549,7 +549,7 @@ async function fetchYoutube() {
     releaseEl.style.display = 'block';
     releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
 
-    allApks.forEach(({ asset, tag, date }, i) => addCard('yt-list', asset, tag, date, i));
+    allApks.slice(0, 3).forEach(({ asset, tag, date }, i) => addCard('yt-list', asset, tag, date, i));
 
   } catch (e) {
     setStatus('yt-status', 'error', `⚠️ 오류: ${e.message}`);
@@ -592,7 +592,7 @@ async function fetchMicroG() {
     releaseEl.style.display = 'block';
     releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
 
-    allApks.forEach(({ asset, tag, date }, i) => addCard('mg-list', asset, tag, date, i));
+    allApks.slice(0, 3).forEach(({ asset, tag, date }, i) => addCard('mg-list', asset, tag, date, i));
 
   } catch (e) {
     setStatus('mg-status', 'error', `⚠️ 오류: ${e.message}`);
@@ -636,7 +636,7 @@ async function fetchMorphe() {
     releaseEl.style.display = 'block';
     releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
 
-    allApks.forEach(({ asset, tag, date }, i) => addCard('mo-list', asset, tag, date, i));
+    allApks.slice(0, 3).forEach(({ asset, tag, date }, i) => addCard('mo-list', asset, tag, date, i));
 
   } catch (e) {
     setStatus('mo-status', 'error', `⚠️ 오류: ${e.message}`);
