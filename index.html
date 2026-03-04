@@ -116,7 +116,40 @@
   .microg  .section-icon { background: rgba(68,136,255,0.15); }
   .morphe  .section-icon { background: rgba(153,102,255,0.15); }
 
-  .section-title { font-size: 16px; font-weight: 700; }
+
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 800;
+    color: white;
+    margin-right: 8px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .alt-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    background: #9966ff;
+    border-radius: 20px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-right: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.3px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+  }
+
   .section-repo {
     font-family: 'Space Mono', monospace;
     font-size: 10px;
@@ -318,6 +351,19 @@
   }
   .guide-note span { color: var(--text); }
 
+
+  .dl-guide {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .microg .dl-guide { border-left-color: var(--blue); }
+  .morphe .dl-guide { border-left-color: var(--purple); }
 </style>
 </head>
 <body>
@@ -362,13 +408,13 @@
   <!-- YouTube ReVanced 섹션 -->
   <div class="section-card youtube">
     <div class="section-header">
-      <div class="section-icon">▶</div>
-      <div>
-        <div class="section-title">YouTube ReVanced</div>
+<div>
+        <div class="section-title"><span class="step-badge">1</span> YouTube ReVanced</div>
         <div class="section-repo">j-hc/revanced-magisk-module</div>
       </div>
     </div>
     <div class="status" id="yt-status"></div>
+    <div class="dl-guide">아래 링크에서 하나만 선택해 다운받으세요</div>
     <div class="release-info" id="yt-release"></div>
     <div class="apk-list" id="yt-list"></div>
   </div>
@@ -376,13 +422,13 @@
   <!-- MicroG 섹션 -->
   <div class="section-card microg">
     <div class="section-header">
-      <div class="section-icon">🔧</div>
-      <div>
-        <div class="section-title">MicroG (GmsCore)</div>
+<div>
+        <div class="section-title"><span class="step-badge">2</span> MicroG (GmsCore)</div>
         <div class="section-repo">ReVanced/GmsCore</div>
       </div>
     </div>
     <div class="status" id="mg-status"></div>
+    <div class="dl-guide">아래 링크에서 하나만 선택해 다운받으세요</div>
     <div class="release-info" id="mg-release"></div>
     <div class="apk-list" id="mg-list"></div>
   </div>
@@ -391,13 +437,13 @@
   <!-- YouTube Morphe 섹션 -->
   <div class="section-card morphe">
     <div class="section-header">
-      <div class="section-icon">🎭</div>
-      <div>
-        <div class="section-title">YouTube Morphe</div>
+<div>
+        <div class="section-title"><span class="alt-badge">1번 대안</span> YouTube Morphe</div>
         <div class="section-repo">j-hc/revanced-magisk-module</div>
       </div>
     </div>
     <div class="status" id="mo-status"></div>
+    <div class="dl-guide">아래 링크에서 하나만 선택해 다운받으세요</div>
     <div class="release-info" id="mo-release"></div>
     <div class="apk-list" id="mo-list"></div>
   </div>
@@ -606,4 +652,4 @@ async function fetchAll() {
 window.addEventListener('load', fetchAll);
 </script>
 </body>
-  </html>
+</html>
