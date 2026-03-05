@@ -121,15 +121,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px; height: 22px;
+    width: 40px; height: 40px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     border-radius: 50%;
-    font-size: 11px;
-    font-weight: 800;
+    font-size: 20px;
+    font-weight: 900;
     color: white;
     margin-right: 8px;
     vertical-align: middle;
     flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(255,100,0,0.5);
   }
   .alt-badge {
     display: inline-block;
@@ -148,6 +149,8 @@
     font-weight: 800;
     display: flex;
     align-items: center;
+    letter-spacing: 0.3px;
+    line-height: 1.5;
   }
 
   .section-repo {
@@ -315,22 +318,25 @@
     gap: 12px;
   }
   .step-num {
-    width: 22px; height: 22px;
+    width: 40px; height: 40px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 11px;
-    font-weight: 800;
+    font-size: 20px;
+    font-weight: 900;
     flex-shrink: 0;
-    margin-top: 1px;
+    margin-top: 2px;
+    box-shadow: 0 0 16px rgba(255,100,0,0.5);
+    color: #fff;
   }
   .step-text {
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.7;
     color: var(--text);
+    letter-spacing: 0.3px;
   }
-  .step-text strong { color: white; }
-  .step-text .dim { color: var(--muted); font-size: 12px; }
+  .step-text strong { color: white; letter-spacing: 0.4px; }
+  .step-text .dim { color: #a0a0b8; font-size: 13px; }
   .guide-divider {
     height: 1px;
     background: var(--border);
