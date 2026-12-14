@@ -399,7 +399,7 @@
       <div class="guide-step">
         <div class="step-num">1</div>
         <div class="step-text">
-          <strong>YouTube ReVanced</strong> 또는 <strong>YouTube Morphe</strong> 설치<br>
+          <strong>YouTube Morphe</strong> 또는 <strong>YouTube ReVanced</strong> 설치<br>
           <span class="dim">둘 중 하나만 선택해서 설치하면 됩니다</span>
         </div>
       </div>
@@ -413,8 +413,8 @@
     </div>
     <div class="guide-divider"></div>
     <div class="guide-notes">
-      <div class="guide-note">💡 <span><strong>ReVanced</strong> — 광고 제거, 백그라운드 재생 등 편의기능을 추가한 유튜브 패치 앱</span></div>
       <div class="guide-note">🎭 <span><strong>Morphe</strong> — ReVanced의 후속 버전. 더 빠른 업데이트와 추가 기능 제공</span></div>
+      <div class="guide-note">💡 <span><strong>ReVanced</strong> — 광고 제거, 백그라운드 재생 등 편의기능을 추가한 유튜브 패치 앱</span></div>
       <div class="guide-note">🔧 <span><strong>MicroG</strong> — Google Play Services 없이 구글 계정 기능을 사용할 수 있게 해주는 오픈소스 대체 앱. 비로그인 시청만 할 경우 설치 불필요</span></div>
     </div>
   </div>
@@ -432,17 +432,17 @@
     </a>
   </div>
 
-  <div class="section-card youtube">
+  <div class="section-card morphe">
     <div class="section-header">
       <div>
-        <div class="section-title"><span class="step-badge">1</span> YouTube ReVanced</div>
+        <div class="section-title"><span class="step-badge">1</span> YouTube Morphe</div>
         <div class="section-repo">j-hc/revanced-magisk-module</div>
       </div>
     </div>
-    <div class="status" id="yt-status"></div>
+    <div class="status" id="mo-status"></div>
     <div class="dl-guide">아래 링크에서 하나만 선택해 다운받으세요</div>
-    <div class="release-info" id="yt-release"></div>
-    <div class="apk-list" id="yt-list"></div>
+    <div class="release-info" id="mo-release"></div>
+    <div class="apk-list" id="mo-list"></div>
   </div>
 
   <div class="section-card microg">
@@ -458,17 +458,17 @@
     <div class="apk-list" id="mg-list"></div>
   </div>
 
-  <div class="section-card morphe">
+  <div class="section-card youtube">
     <div class="section-header">
       <div>
-        <div class="section-title"><span class="alt-badge">1번 대안</span> YouTube Morphe</div>
+        <div class="section-title"><span class="alt-badge">1번 대안</span> YouTube ReVanced</div>
         <div class="section-repo">j-hc/revanced-magisk-module</div>
       </div>
     </div>
-    <div class="status" id="mo-status"></div>
+    <div class="status" id="yt-status"></div>
     <div class="dl-guide">아래 링크에서 하나만 선택해 다운받으세요</div>
-    <div class="release-info" id="mo-release"></div>
-    <div class="apk-list" id="mo-list"></div>
+    <div class="release-info" id="yt-release"></div>
+    <div class="apk-list" id="yt-list"></div>
   </div>
 
   <div class="footer">
@@ -536,11 +536,11 @@ function addCard(listId, asset, tag, publishedAt, delay) {
 }
 
 async function fetchYoutube() {
-  setStatus('yt-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 20개 릴리즈)');
+  setStatus('yt-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 50개 릴리즈)');
   document.getElementById('yt-list').innerHTML = '';
   document.getElementById('yt-release').style.display = 'none';
   try {
-    const res = await fetch('https://api.github.com/repos/j-hc/revanced-magisk-module/releases?per_page=20', {
+    const res = await fetch('https://api.github.com/repos/j-hc/revanced-magisk-module/releases?per_page=50', {
       headers: { 'Accept': 'application/vnd.github.v3+json' }
     });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -562,19 +562,19 @@ async function fetchYoutube() {
     }
     const releaseEl = document.getElementById('yt-release');
     releaseEl.style.display = 'block';
-    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
-    allApks.slice(0, 3).forEach(({ asset, tag, date }, i) => addCard('yt-list', asset, tag, date, i));
+    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견 · 최신 ${Math.min(allApks.length, 5)}개 표시`;
+    allApks.slice(0, 5).forEach(({ asset, tag, date }, i) => addCard('yt-list', asset, tag, date, i));
   } catch (e) {
     setStatus('yt-status', 'error', `⚠️ 오류: ${e.message}`);
   }
 }
 
 async function fetchMicroG() {
-  setStatus('mg-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 20개 릴리즈)');
+  setStatus('mg-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 50개 릴리즈)');
   document.getElementById('mg-list').innerHTML = '';
   document.getElementById('mg-release').style.display = 'none';
   try {
-    const res = await fetch('https://api.github.com/repos/ReVanced/GmsCore/releases?per_page=20', {
+    const res = await fetch('https://api.github.com/repos/ReVanced/GmsCore/releases?per_page=50', {
       headers: { 'Accept': 'application/vnd.github.v3+json' }
     });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -596,19 +596,19 @@ async function fetchMicroG() {
     }
     const releaseEl = document.getElementById('mg-release');
     releaseEl.style.display = 'block';
-    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
-    allApks.slice(0, 3).forEach(({ asset, tag, date }, i) => addCard('mg-list', asset, tag, date, i));
+    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견 · 최신 ${Math.min(allApks.length, 5)}개 표시`;
+    allApks.slice(0, 5).forEach(({ asset, tag, date }, i) => addCard('mg-list', asset, tag, date, i));
   } catch (e) {
     setStatus('mg-status', 'error', `⚠️ 오류: ${e.message}`);
   }
 }
 
 async function fetchMorphe() {
-  setStatus('mo-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 20개 릴리즈)');
+  setStatus('mo-status', 'loading', '<div class="spinner"></div> 조회 중... (최근 50개 릴리즈)');
   document.getElementById('mo-list').innerHTML = '';
   document.getElementById('mo-release').style.display = 'none';
   try {
-    const res = await fetch('https://api.github.com/repos/j-hc/revanced-magisk-module/releases?per_page=20', {
+    const res = await fetch('https://api.github.com/repos/j-hc/revanced-magisk-module/releases?per_page=50', {
       headers: { 'Accept': 'application/vnd.github.v3+json' }
     });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -630,8 +630,8 @@ async function fetchMorphe() {
     }
     const releaseEl = document.getElementById('mo-release');
     releaseEl.style.display = 'block';
-    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견`;
-    allApks.slice(0, 3).forEach(({ asset, tag, date }, i) => addCard('mo-list', asset, tag, date, i));
+    releaseEl.innerHTML = `✓ 최근 ${releases.length}개 릴리즈 조회 완료 · 총 <strong>${allApks.length}개</strong> 파일 발견 · 최신 ${Math.min(allApks.length, 5)}개 표시`;
+    allApks.slice(0, 5).forEach(({ asset, tag, date }, i) => addCard('mo-list', asset, tag, date, i));
   } catch (e) {
     setStatus('mo-status', 'error', `⚠️ 오류: ${e.message}`);
   }
